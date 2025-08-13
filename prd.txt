@@ -1,0 +1,366 @@
+Got it — I read the full assignment you uploaded and will turn it into a concise, complete, and production-ready **Product Requirements Document (PRD)** for the **AI-Powered Video Interview Bot (MVP)**. I'm using the assignment you provided as the source for requirements and evaluation criteria.&#x20;
+
+---
+
+# AI-Powered Video Interview Bot — PRD (MVP)
+
+## 1. Title
+
+**AI-Powered Video Interview Bot (MVP)**
+
+---
+
+## 2. Executive summary
+
+A browser-based application that automates first-round interviews by (1) generating role-specific introductions and interview questions via LLMs, (2) allowing candidates to record asynchronous video answers in the browser, (3) transcribing answers via AI speech-to-text, and (4) producing recruiter-facing structured summaries and skill evaluations. This MVP focuses on a smooth interview flow, accurate transcription, and structured evaluation output. (Core assignment specs and evaluation weights used as primary source).&#x20;
+
+---
+
+## 3. Primary objectives & success metrics
+
+**Objectives**
+
+* Reduce recruiter time spent on first-round screens.
+* Provide consistent, role-tailored interview questions and structured candidate reports.
+* Enable asynchronous candidate responses via in-browser video recording.
+
+**Success metrics (MVP)**
+
+* LLM-generated questions appear relevant to role in ≥ 90% of test cases (manual QA).
+* Video recording works on latest Chrome/Firefox on desktop & mobile browsers.
+* Transcription word-error-rate (WER) < 15% on provided test audio (benchmarked against Whisper/AssemblyAI).
+* Recruiter usability: average time to review single candidate report < 3 minutes in usability test.
+* End-to-end flow completes without errors in 95% of test runs.
+
+---
+
+## 4. Target users & personas
+
+1. **Recruiter (Primary)** — posts role descriptions, reviews candidate summaries and evaluations. Needs structured outputs and quick scanning UI.
+2. **Candidate (Primary)** — receives questions, records video answers asynchronously. Needs clear prompts, simple recording UX, and privacy assurances.
+3. **Hiring Manager (Secondary)** — may review top candidates and evaluation rubric.
+4. **Developer / Demo Admin (Internal)** — runs the MVP locally, inspects mock data.
+
+---
+
+## 5. Scope — MVP vs Future
+
+**MVP (deliver now)**
+
+* Input role title + role description form.
+* AI generates role-specific intro + 5–7 questions.
+* One-question-per-screen candidate flow.
+* Browser video recording (MediaRecorder API) and local/mock backend storage (JSON/in-memory).
+* AI speech-to-text transcription (Whisper or AssemblyAI stubbed for MVP).
+* LLM summarization + structured skill evaluation (JSON).
+* Recruiter UI to view transcript, summary, video link, and scores.
+* Documentation (stack, prompts, run instructions).&#x20;
+
+**Out of scope for MVP (future)**
+
+* Production DB, multi-tenant auth, candidate branding, recruiter analytics dashboards, multi-language UI (bonus), automated scheduling, advanced scoring customizations.
+
+---
+
+## 6. High-level user flows
+
+### Candidate flow (MVP)
+
+1. Candidate accesses interview link or a demo starts (role prefilled).
+2. System shows AI greeting/introduction (role-specific).
+3. System shows Question 1 (text + optional example).
+4. Candidate records video response, stops, reviews, and submits.
+5. Repeat for 5–7 questions.
+6. After final submit, system triggers STT + LLM analysis.
+7. Candidate gets optional confirmation message.
+
+### Recruiter flow (MVP)
+
+1. Recruiter opens candidate report list (mock JSON).
+2. Click candidate → view video file links, full transcript, LLM summary, and structured skill ratings + per-question notes.
+3. Option to download JSON report.
+
+---
+
+## 7. Detailed functional requirements
+
+### 7.1 Input & Role handling
+
+* FR-1: Allow recruiter/admin or demo user to provide `role_title` and `role_description` via a form or JSON file.
+* FR-2: Validate non-empty title and description.
+
+### 7.2 Question generation
+
+* FR-3: Generate 5–7 open-ended interview questions using an LLM prompt that consumes `role_title` and `role_description`.
+* FR-4: Questions must be varied (introductory, technical, behavioral, scenario/project).
+
+### 7.3 Greeting
+
+* FR-5: Generate short role-specific greeting (20–40 words) that explains flow and expected answer length.
+
+### 7.4 Recording UI
+
+* FR-6: Candidate records in browser using MediaRecorder API (video + audio, fallback to audio only if camera unavailable).
+* FR-7: Provide record / stop / re-record / submit controls; enforce a per-question maximum duration (e.g., 3 minutes).
+* FR-8: Save recordings locally (Blob) and also send to mock backend (JSON + base64 or file path).
+
+### 7.5 Transcription
+
+* FR-9: After submit, transcribe audio using AI STT (Whisper recommended for offline/open-source; AssemblyAI or OpenAI Whisper API for cloud).
+* FR-10: Store transcript per question.
+
+### 7.6 Summarization & evaluation
+
+* FR-11: LLM generates:
+
+  * A concise summary per question (1–2 sentences).
+  * An overall summary.
+  * A structured skill evaluation: a list of competencies (e.g., technical skills, communication, problem solving) each with score (1–5), and short justification.
+* FR-12: Provide the scoring rubric used (explain what each numeric score means).
+
+### 7.7 Recruiter report view
+
+* FR-13: Recruiter UI shows list of candidates with badges (e.g., summary score).
+* FR-14: Candidate detail page shows each question: video playback, transcript, LLM summary, per-question competency notes, and overall evaluation JSON.
+
+### 7.8 Mock data & APIs
+
+* FR-15: Use mock role descriptions and candidate data; persist in memory (server) or local JSON file.
+* FR-16: Expose minimal API endpoints for CRUD on mock candidates and fetching reports.
+
+### 7.9 Logging & errors
+
+* FR-17: Show clear errors for recording/transcription failures and allow retry.
+
+---
+
+## 8. Non-functional requirements
+
+* NFR-1: Support modern browsers (Chrome, Firefox, Edge) on desktop and mobile.
+* NFR-2: Latency: transcription and analysis pipeline completes within 2 minutes per candidate (MVP target).
+* NFR-3: Security: recordings stored only in local/mock storage for MVP; redact PII in transcripts when requested.
+* NFR-4: Privacy: explicit consent screen before recording with clear explanation of use (complies with demo privacy best practices).
+* NFR-5: Accessibility: basic keyboard navigation and labels on controls.
+
+---
+
+## 9. Technology stack (recommended for MVP)
+
+* Frontend: React (Vite) or Streamlit for faster prototype; React recommended for UI control.
+* Backend: Node.js + Express or Python Flask (both acceptable). Use in-memory store or JSON files.
+* Video recording: MediaRecorder API (browser).
+* STT: OpenAI Whisper (local/Whisper API) or AssemblyAI (cloud). For MVP provide an adapter so switching is easy.
+* LLM: OpenAI GPT-4 / GPT-3.5 or equivalent HuggingFace model; use templated prompts.
+* Storage: Local file storage (server filesystem) or in-memory JSON.
+* Dev/test: Postman for API testing, Cypress/Playwright for E2E testing (optional).
+
+---
+
+## 10. Data models (MVP JSON)
+
+Example `candidate` JSON:
+
+```json
+{
+  "candidate_id": "cand_001",
+  "name": "Test Candidate",
+  "email": "test@example.com",
+  "role_title": "Frontend Developer",
+  "role_description": "...",
+  "questions": [
+    {
+      "q_id": "q1",
+      "text": "Tell us about your experience with React.",
+      "video_path": "/videos/cand_001_q1.webm",
+      "transcript": "I have used React for 3 years...",
+      "summary": "Candidate has 3 years of React experience with component-based work.",
+      "scores": {"technical": 4, "communication": 4}
+    }
+  ],
+  "overall_summary": "...",
+  "skill_evaluation": [
+    {"skill": "React", "score": 4, "notes": "..."},
+    {"skill": "Communication", "score": 4, "notes": "..."}
+  ],
+  "created_at": "2025-08-12T00:00:00Z"
+}
+```
+
+---
+
+## 11. API endpoints (MVP)
+
+* `POST /api/roles` — create role (title + description) (mock)
+* `POST /api/interviews` — create interview session (returns generated questions + intro)
+* `GET /api/interviews/:id/questions/:qid` — fetch question
+* `POST /api/interviews/:id/questions/:qid/response` — upload video blob + metadata
+* `POST /api/interviews/:id/analyze` — trigger transcription + LLM analysis (or this is triggered automatically upon final submit)
+* `GET /api/interviews/:id/report` — fetch structured report JSON
+* `GET /api/candidates` — list mock candidates
+  (Responses are JSON; in MVP video files are stored and referenced by path.)
+
+---
+
+## 12. LLM & STT design / prompts
+
+### 12.1 Prompt design principles
+
+* Use system messages to set behavior (concise, objective, role-aware).
+* Include role title and role description in prompt context.
+* Provide explicit output schema (JSON) to ensure structured output.
+* Limit tokens where possible, and include example outputs to enforce formatting.
+
+### 12.2 Example prompts
+
+**Question generation prompt (to LLM)**
+
+```
+System: You are an interview question generator. Produce 6 interview questions for hiring {role_title}.
+User: Role description: {role_description}
+Instruction: Output JSON with keys: "introduction" (1 short paragraph), "questions": [ { "id": "q1", "text": "...", "type": "behavioral/technical/scenario" } ... ]
+Constraints: 6 questions, mix of technical and behavioral, suitable for 1st-round asynchronous interview.
+```
+
+**Analysis & evaluation prompt**
+
+```
+System: You are an interviewer-assistant. Given transcripts and role info, produce:
+- per-question summary (1-2 sentences)
+- overall summary (3-4 sentences)
+- structured skill_evaluation: [{skill,score(1-5), justification}]
+Input: {role_title, role_description, transcripts: [{q_id, transcript}], candidate_meta}
+Output: Strict JSON as described.
+```
+
+(Include a short example JSON in the prompt to lock format.)
+
+### 12.3 STT adapter
+
+* Provide an interface: `transcribe(audioBlob)` returns `{transcript, confidence, segments}`. Implement with Whisper/AssemblyAI depending on availability.
+
+---
+
+## 13. Scoring rubric (sample)
+
+* 5 — Excellent: demonstrates deep knowledge, examples, impact.
+* 4 — Good: solid knowledge, clear examples.
+* 3 — Adequate: basic competence with limited specifics.
+* 2 — Weak: lacks key knowledge, incomplete answers.
+* 1 — Poor: irrelevant or no answer.
+
+LLM must return numeric scores with justifications.
+
+---
+
+## 14. Acceptance criteria & test cases (MVP)
+
+**AC-1**: Given a role input, the system returns an introduction and 5–7 questions. (Manual QA)
+**AC-2**: Candidate can record video, review, re-record, submit for all questions. (Manual and automated UI test)
+**AC-3**: Each submitted answer is transcribed and transcript is shown in recruiter view.
+**AC-4**: LLM returns a structured JSON report with overall summary and skill\_evaluation. (Schema validation)
+**AC-5**: Recruiter can access candidate report including video playback and download JSON.
+(These map to evaluation criteria in the assignment: LLM Integration 25%, Functionality 25%, UX 15%, Code Quality 15%, Scalability 10%, Creativity 10%).&#x20;
+
+---
+
+## 15. UX / UI brief (screens & elements)
+
+1. **Landing / Role Input** — simple form: role\_title, role\_description, generate interview button.
+2. **Candidate interview screen** — header greeting (AI text), question card, timer, record / stop / re-record / submit buttons, progress indicator (Q1/6).
+3. **Upload / Confirmation screen** — after submit show processing spinner, then “Thanks — results will be ready” (or immediate if local).
+4. **Recruiter list** — table of candidates with summary score.
+5. **Recruiter detail** — timeline of Qs: video player, transcript toggles, LLM summary, per-skill scores, download JSON button.
+
+(Keep UI minimal, mobile-friendly, and use clear affordances.)
+
+---
+
+## 16. Security, privacy & compliance (MVP)
+
+* Show consent prompt before recording.
+* Store recordings only in local/demo storage by default.
+* Provide option to delete candidate data.
+* For real deployments: design for encryption at rest and transit, role-based auth, and data retention policies.
+
+---
+
+## 17. Risks & mitigations
+
+* **LLM hallucination / incorrect scoring** — Mitigate by requiring structured JSON and sample outputs. Add human review.
+* **Poor transcription accuracy** — Provide ability to upload a manual transcript or re-record; use higher-quality STT engine if needed.
+* **Browser recording edge cases** — Provide fallbacks (audio only) and detailed error messages.
+* **Privacy concerns** — Use explicit consent screens, local storage by default.
+
+---
+
+## 18. Testing & QA plan
+
+* Unit tests for API endpoints and prompt output schema validation.
+* End-to-end tests for candidate flow (recording playback) using Playwright/Cypress (mock STT).
+* Manual QA for LLM output quality and rubric scoring on sample roles.
+* Accessibility smoke tests (keyboard, labels).
+
+---
+
+## 19. Deliverables (MVP)
+
+* Working React + simple Flask/Express app (or Streamlit) implementing the flows above.
+* Mock role data and mock candidates JSON.
+* Documentation: tech stack, setup & run steps, prompt design explanation, test instructions, sample dataset.
+* Sample candidate reports (JSON) and demo recordings.
+  (Exactly matches assignment deliverables expectations).&#x20;
+
+---
+
+## 20. Minimal demo timeline (sprint plan)
+
+* **Sprint 1 (3 days)**: Role input, LLM question generator, and greeting; mock UI skeleton.
+* **Sprint 2 (3 days)**: Browser recording + local save, video playback.
+* **Sprint 3 (3 days)**: STT integration (Whisper/assembly) adapter and transcript display.
+* **Sprint 4 (4 days)**: LLM summarization + structured evaluation; recruiter report view; polishing + docs.
+  Total: \~2 weeks (MVP) — aggressive prototype schedule for demo.
+
+---
+
+## 21. Appendix — sample prompts & example outputs (brief)
+
+**Sample generated questions JSON**
+
+```json
+{
+  "introduction": "Hi — thanks for applying to the Frontend Developer role. We'll ask 6 short questions. Please keep answers under 3 minutes.",
+  "questions": [
+    {"id":"q1","text":"Tell us about your React experience and the largest app you've built.","type":"technical"},
+    {"id":"q2","text":"Describe a time you improved UX in a product.","type":"behavioral"}
+  ]
+}
+```
+
+**Sample analysis output (schema)**
+
+```json
+{
+  "overall_summary": "Candidate has 3 years of React experience, able to design components and explain tradeoffs.",
+  "skill_evaluation": [
+    {"skill":"React","score":4,"justification":"Explained component structure and hooks usage, gave example."},
+    {"skill":"Communication","score":3,"justification":"Clear but lacked metrics."}
+  ]
+}
+```
+
+---
+
+## 22. Next steps / handoff items
+
+* Confirm preferred backend (Flask vs Express) and chosen STT & LLM providers (Whisper local vs cloud, GPT-4 vs open model).
+* Provide any example role descriptions or candidate sample data you want included.
+* I can produce: (a) implementation plan with file structure + API stubs, or (b) start building the React + Flask prototype — tell me which.
+
+---
+
+If you'd like, I can now:
+
+* produce the **API contract** (OpenAPI style) and frontend component layout next, or
+* start building the **React + Flask** prototype code with prompt templates and mock data.
+
+Which next step do you want?

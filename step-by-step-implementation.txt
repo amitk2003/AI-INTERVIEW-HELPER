@@ -1,0 +1,350 @@
+Nice — I’ll be your project manager for this MVP. Below is a **systematic, atomic, testable task list** you can follow step-by-step. Complete one task, run the acceptance tests described, then move to the next. I kept tasks small and focused so you can make steady progress and test at each step.
+
+# Implementation plan — atomic tasks (MVP, MERN)
+
+Each task: **title — short description**. Then **why**, **what to create / commands**, **acceptance criteria / how to test**, and a short **time estimate**.
+
+---
+
+## Phase A — Repo, tooling & core backend
+
+### Task 1 — Create repo + dev README
+
+Initialize a git repo and a top-level README with tech stack, env vars you’ll need, and run commands.
+
+* Why: single source of truth and onboarding.
+* Create: `git init`, `README.md` (commands to run backend and frontend), `.gitignore`.
+* Test: `git status` shows repo, README contains start commands.
+* Est: 15–30 min
+
+### Task 2 — Backend skeleton (Express + Node)
+
+Create a minimal Express server with environment support and common middleware (cors, body-parser).
+
+* Why: base server to attach routes.
+* Create: `backend/` folder, `package.json`, install `express`, `cors`, `dotenv`, `morgan` (dev), `nodemon` (dev).
+* Files: `backend/src/index.js`, `backend/.env.example`.
+* Start command: `npm run dev` (nodemon).
+* Test: server responds 200 at `/health` or `/` with JSON `{ok:true}`.
+* Est: 30–60 min
+
+### Task 3 — MongoDB connection (Mongoose) + models placeholder
+
+Connect to MongoDB using Mongoose and create placeholder model files.
+
+* Why: persistent storage for MVP.
+* Create: install `mongoose`. Add `backend/src/db.js` to connect using `process.env.MONGO_URI`.
+* Files: `backend/src/models/` with empty files: `Role.js`, `Interview.js`, `Candidate.js`, `Response.js`, `Evaluation.js`.
+* Test: server logs successful DB connection when `MONGO_URI` points to local/Atlas DB.
+* Est: 45–90 min
+
+### Task 4 — Implement Mongoose schemas (use provided JSON schema)
+
+Define Mongoose models for `roles`, `interviews`, `candidates`, `responses`, `evaluations`. Make schemas strict and include timestamps.
+
+* Why: Real models let you read/write to DB consistently.
+* Create: full schemas in `backend/src/models/*.js`. Fields: as in the database JSON you already have (ObjectId refs, question array, video\_path, transcript, scores, skill\_evaluation array).
+* Test: write a small seed script `backend/scripts/seed.js` that inserts one role + interview; run and `db.collection.find()` to verify.
+* Acceptance: seed script inserts documents and you can read them back.
+* Est: 1.5–3 hours
+
+---
+
+## Phase B — Backend API (CRUD & core logic)
+
+### Task 5 — API routes skeleton & router structure
+
+Create router structure: `/api/roles`, `/api/interviews`, `/api/candidates`, `/api/responses`, `/api/evaluations`.
+
+* Why: organized API.
+* Create: `backend/src/routes/*.js` and mount them in `index.js`.
+* Test: each route responds to `GET` with `{ok:true, route: 'roles'}`.
+* Est: 30–45 min
+
+### Task 6 — Implement Roles endpoints (POST / GET)
+
+Implement `POST /api/roles` to create role and `GET /api/roles` to list roles.
+
+* Why: recruiters will create role descriptions.
+* Create: controller functions with basic validation (title & description required).
+* Test: use `curl` or Postman to `POST` role; verify response and DB inserted.
+* Acceptance: POST returns created role, GET lists roles.
+* Est: 45–75 min
+
+### Task 7 — Implement Create Interview endpoint (POST /api/interviews) — LLM stub
+
+Implement `POST /api/interviews` that accepts `role_id` or role payload and returns `introduction` + `questions`. For MVP start with an **LLM stub** (a function that returns deterministic 6 questions based on role title). Save interview document to DB.
+
+* Why: to get interview content without integrating real LLM yet.
+* Create: `backend/src/services/questionGenerator.js` (stub + later adapter).
+* Test: POST with role id returns interview object with `questions` array length 5–7 and saves DB doc.
+* Acceptance: interview document exists in DB and response format matches schema.
+* Est: 1–2 hours
+
+### Task 8 — Candidate creation (POST /api/candidates)
+
+Implement `POST /api/candidates` to register a candidate for an interview (store name, email, interview\_id).
+
+* Why: to link responses to candidates.
+* Test: POST returns created candidate and DB has link.
+* Est: 30–45 min
+
+### Task 9 — Video upload endpoint (POST /api/uploads) with multer
+
+Add file upload route using `multer` to accept video blobs and store in `/uploads` (local) with unique names. Return `video_path`.
+
+* Why: receive recorded video from client.
+* Create: `backend/src/routes/uploads.js` using `multer.diskStorage`.
+* Test: use Postman or a small curl multipart upload; verify file saved and `video_path` returned.
+* Est: 45–90 min
+
+### Task 10 — Save response metadata endpoint (POST /api/interviews/\:id/questions/\:qid/response)
+
+Accept candidate id + video\_path + optional transcript (if client has one) and save a `Response` document. Initially transcript & summary may be empty.
+
+* Why: stores per-question responses and metadata.
+* Test: POST a response referencing existing candidate and interview; DB contains new response with `question_id`.
+* Acceptance: response created and linked to candidate.
+* Est: 45–75 min
+
+### Task 11 — Provide Serve static video files & streaming
+
+Configure Express to serve `/uploads` or `/videos` directory and support range requests for playback.
+
+* Why: recruiter UI can play videos from server.
+* Test: open returned `video_path` URL in browser; video should stream or download.
+* Est: 30 min
+
+### Task 12 — STT adapter stub (transcribe API)
+
+Create a stub endpoint `/api/transcribe` that accepts a `video_path` or audio blob and returns a mocked transcript and segments. Build an adapter interface so you can later plug Whisper/AssemblyAI easily.
+
+* Why: allow front-end flow to continue without real STT.
+* Create: `backend/src/services/transcribeAdapter.js` with `transcribe(filePath)` returning `{ transcript, confidence }`.
+* Test: call endpoint with `video_path` → returns transcript JSON. Store transcript into corresponding `Response` document (update).
+* Est: 1 hour
+
+### Task 13 — Analysis endpoint (POST /api/interviews/\:id/analyze) — LLM stub
+
+Create endpoint to analyze all responses for an interview/candidate. Use an **LLM stub** to produce `overall_summary` and `skill_evaluation` JSON. Save into `evaluations` collection.
+
+* Why: completes pipeline for recruiter report without real LLM.
+* Create: `backend/src/services/analysisGenerator.js` (stub) and endpoint to trigger analysis.
+* Test: After responses exist, call analysis endpoint → evaluation document stored for candidate with expected schema.
+* Acceptance: GET `/api/interviews/:id/report` returns interview, responses, transcripts, and evaluation.
+* Est: 1–2 hours
+
+### Task 14 — API validation, errors & logging
+
+Add input validation (e.g., using `express-validator` or simple checks), and error handler middleware plus logging (`morgan`).
+
+* Why: make API robust and easier to debug.
+* Test: invalid requests return 4xx with friendly messages; server logs show errors.
+* Est: 1 hour
+
+---
+
+## Phase C — Frontend (React) — Candidate flow & recording
+
+### Task 15 — Frontend skeleton (Vite + React)
+
+Initialize Vite React app, install `axios`, React Router, and any UI library (optional — keep minimal).
+
+* Why: base for UI.
+* Create: `frontend/` folder, `package.json`, start scripts.
+* Test: `npm run dev` opens React app skeleton.
+* Est: 30–60 min
+
+### Task 16 — Role Input / Interview creation page
+
+Create a page where recruiter/demo user can fill `role_title` and `role_description` and click "Generate interview". On submit, call `POST /api/interviews` (or `POST /api/roles` then `/api/interviews`).
+
+* Why: start interview pipeline from UI.
+* Files: `frontend/src/pages/RoleCreate.jsx`
+* Test: creating role/interview returns intro + questions and shows candidate-start link or auto-redirect.
+* Est: 1–2 hours
+
+### Task 17 — Candidate Interview flow component (per-question screens)
+
+Create UI that loads `introduction` and `questions` and displays one question per screen with progress indicator (Q1/6).
+
+* Why: required interview UX.
+* Files: `frontend/src/pages/Interview.jsx`
+* Test: Questions render, navigation forward/back works (but candidate should only be able to submit forward).
+* Est: 2 hours
+
+### Task 18 — MediaRecorder UI component (record / stop / re-record / preview)
+
+Implement `RecordButton` component using `MediaRecorder` API. Features: start, stop, show countdown or time elapsed, re-record (discard blob), preview and save blob locally.
+
+* Constraints: enforce max duration (3 minutes) and fallback to audio-only if no camera.
+* Why: core candidate feature.
+* Files: `frontend/src/components/Recorder.jsx`
+* Test: record short video in browser, preview plays, blob created. Works in Chrome/Firefox.
+* Acceptance: recorded blob can be played in UI and passed to upload function.
+* Est: 4–8 hours (recording & edge-cases are fiddly)
+
+### Task 19 — Upload recorded video to backend & save response
+
+After candidate submits a question, upload blob to `POST /api/uploads`, then call `POST /api/interviews/:id/questions/:qid/response` with `video_path` and candidate\_id.
+
+* Why: persists candidate response.
+* Test: after submit, backend returns response record and file saved in `/uploads`.
+* Acceptance: new `Response` doc in DB with `video_path`.
+* Est: 1–2 hours
+
+### Task 20 — Trigger transcription (client or server) and display transcript
+
+After upload, either client calls `/api/transcribe` with `video_path` or backend triggers transcription. For MVP use the stub to get transcript, then display transcript below the video in the candidate UI for review.
+
+* Why: visible transcript helps QA.
+* Test: transcript appears after submission and saved to DB `Response.transcript`.
+* Est: 1–2 hours
+
+### Task 21 — Final submit triggers analysis (server)
+
+When candidate completes all questions, frontend calls `/api/interviews/:id/analyze` (with candidate\_id) to run analysis stub, then display confirmation.
+
+* Why: produce evaluation and report for recruiter.
+* Test: API returns success and evaluation saved in DB.
+* Est: 1 hour
+
+---
+
+## Phase D — Frontend (React) — Recruiter views & report
+
+### Task 22 — Recruiter: candidates list page
+
+Create a page to list candidates for an interview with summary score badge and link to detail.
+
+* Files: `frontend/src/pages/RecruiterList.jsx`
+* Test: Candidate list fetches `GET /api/candidates` or aggregated interview list.
+* Acceptance: Clicking candidate opens detail page.
+* Est: 1–2 hours
+
+### Task 23 — Recruiter: candidate detail / report page
+
+Show timeline of Qs with video player (served from backend), transcript, LLM summary, and skill evaluation JSON. Add button to download full report JSON.
+
+* Files: `frontend/src/pages/CandidateReport.jsx`
+* Test: video plays, transcript visible, evaluation JSON matches DB.
+* Acceptance: Download button returns JSON file.
+* Est: 2–3 hours
+
+---
+
+## Phase E — Testing, polish & docs
+
+### Task 24 — Add consent modal & basic accessibility
+
+Add a consent modal before any recording with checkbox and "I consent" and ensure buttons and labels are accessible (aria labels).
+
+* Why: privacy & accessibility.
+* Test: cannot start recording until consent checked.
+* Est: 1 hour
+
+### Task 25 — Add unit tests for backend endpoints (Jest + supertest)
+
+Write tests for key endpoints: roles create/list, interviews create, upload (mock), responses create, analyze.
+
+* Why: ensures regressions are caught.
+* Test: run `npm test` for backend.
+* Est: 3–6 hours
+
+### Task 26 — Add basic E2E or smoke test for frontend (Playwright or Cypress)
+
+Add one scenario: create role/interview, simulate recording by uploading a sample file, submit responses, and view report.
+
+* Why: ensure happy path works end-to-end.
+* Test: test passes.
+* Est: 4–8 hours
+
+### Task 27 — Documentation & README completion
+
+Document env variables, how to seed sample data, how to run backend and frontend, where to put sample video files, and how to swap stubs to real STT/LLM.
+
+* Why: onboarding & future work.
+* Est: 1–2 hours
+
+---
+
+## Phase F — Replace stubs with real AI (optional for MVP stretch or after core MVP)
+
+### Task 28 — Integrate STT provider (Whisper/AssemblyAI)
+
+Swap the STT stub with real transcription. Create config in `.env` for API key. Keep adapter pattern so you can test both.
+
+* Why: deliver real transcripts.
+* Steps: implement `transcribeAdapter` to call provider and persist transcript.
+* Est: 3–8 hours depending on provider.
+
+### Task 29 — Integrate LLM provider for question generation & analysis
+
+Replace question & analysis stubs with actual LLM calls (OpenAI / another LLM). Build prompt templates in `backend/src/prompts/`.
+
+* Why: produce real AI-generated content and evaluation.
+* Steps: add rate-limiting & token usage logging.
+* Est: 3–8 hours
+
+---
+
+## Phase G — Final QA & acceptance
+
+### Task 30 — MVP acceptance checklist & demo readiness
+
+Run through acceptance criteria from PRD:
+
+* Interview creation produces 5–7 questions.
+* Candidate can record & upload all Qs.
+* Each response transcribed & stored.
+* Analysis produces evaluation JSON and recruiter can view report.
+* Fix any bugs found.
+* Est: 2–4 hours
+
+---
+
+# Additional notes & conventions
+
+1. **Folder structure (recommended)**
+
+* `backend/`
+
+  * `src/`
+
+    * `index.js` (server)
+    * `db.js` (mongoose connection)
+    * `models/` (`Role.js`, `Interview.js`, `Candidate.js`, `Response.js`, `Evaluation.js`)
+    * `routes/` (`roles.js`, `interviews.js`, `candidates.js`, `uploads.js`, `transcribe.js`)
+    * `services/` (`questionGenerator.js`, `transcribeAdapter.js`, `analysisGenerator.js`)
+    * `utils/` (logger, validators)
+    * `prompts/` (LLM prompt templates)
+* `frontend/`
+
+  * `src/` pages/components/hooks/assets etc.
+
+2. **Environment variables to add to `.env`**
+
+* `MONGO_URI`
+* `PORT`
+* `UPLOAD_DIR` (e.g., `./uploads`)
+* `OPENAI_API_KEY` (when integrating LLM)
+* `STT_API_KEY` (if using AssemblyAI/other)
+
+3. **Data model reminder**
+   Use the JSON schema we created earlier. I recommend creating Mongoose schemas matching those fields and using `timestamps: true` for `createdAt/updatedAt`.
+
+4. **Stubs vs adapters**
+   Always implement an **adapter interface** for LLM and STT (e.g., `services/transcribeAdapter.js` and `services/llmAdapter.js`) so swapping in the real API later is trivial.
+
+5. **Testing tip for recorder**
+   Recording in automated tests is tricky. For E2E, upload pre-recorded sample `.webm` files to simulate candidate recordings.
+
+---
+
+If you want, I can:
+
+* generate the **exact Mongoose schema code** for the five collections (I can do that next), or
+* produce example code for the **Recorder component** (React + MediaRecorder) and the upload flow, or
+* scaffold the backend `express` app with endpoints and stub implementations.
+
+Which one shall I produce for you first?

@@ -1,0 +1,81 @@
+{
+  "roles": [
+    {
+      "_id": { "$oid": "64f2a2e4c1234567890abcde" },
+      "title": "Frontend Developer",
+      "description": "Responsible for developing UI components using React.js...",
+      "created_at": { "$date": "2025-08-12T10:00:00Z" }
+    }
+  ],
+
+  "interviews": [
+    {
+      "_id": { "$oid": "64f2a5f1c1234567890abcdf" },
+      "role_id": { "$oid": "64f2a2e4c1234567890abcde" },
+      "introduction": "Hi — thanks for applying to the Frontend Developer role. We'll ask 6 short questions. Please keep answers under 3 minutes.",
+      "questions": [
+        {
+          "q_id": "q1",
+          "text": "Tell us about your React experience and the largest app you've built.",
+          "type": "technical"
+        },
+        {
+          "q_id": "q2",
+          "text": "Describe a time you improved UX in a product.",
+          "type": "behavioral"
+        }
+      ],
+      "created_at": { "$date": "2025-08-12T10:05:00Z" }
+    }
+  ],
+
+  "candidates": [
+    {
+      "_id": { "$oid": "64f2a9b8c1234567890abce0" },
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "role_id": { "$oid": "64f2a2e4c1234567890abcde" },
+      "interview_id": { "$oid": "64f2a5f1c1234567890abcdf" },
+      "created_at": { "$date": "2025-08-12T10:10:00Z" }
+    }
+  ],
+
+  "responses": [
+    {
+      "_id": { "$oid": "64f2abc5c1234567890abce1" },
+      "candidate_id": { "$oid": "64f2a9b8c1234567890abce0" },
+      "interview_id": { "$oid": "64f2a5f1c1234567890abcdf" },
+      "question_id": "q1",
+      "video_path": "/videos/cand_001_q1.webm",
+      "transcript": "I have used React for 3 years, building components for multiple SPAs...",
+      "summary": "Candidate has 3 years of React experience with strong component design skills.",
+      "scores": {
+        "technical": 4,
+        "communication": 4
+      },
+      "created_at": { "$date": "2025-08-12T10:15:00Z" }
+    }
+  ],
+
+  "evaluations": [
+    {
+      "_id": { "$oid": "64f2ad89c1234567890abce2" },
+      "candidate_id": { "$oid": "64f2a9b8c1234567890abce0" },
+      "interview_id": { "$oid": "64f2a5f1c1234567890abcdf" },
+      "overall_summary": "Candidate demonstrates strong technical skills in React and clear communication. Could improve on providing measurable outcomes.",
+      "skill_evaluation": [
+        {
+          "skill": "React",
+          "score": 4,
+          "justification": "Explained hooks and component optimization with examples."
+        },
+        {
+          "skill": "Communication",
+          "score": 4,
+          "justification": "Clear and structured answers."
+        }
+      ],
+      "created_at": { "$date": "2025-08-12T10:20:00Z" }
+    }
+  ]
+}
