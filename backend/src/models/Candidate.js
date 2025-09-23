@@ -8,3 +8,4 @@ const CandidateSchema = new mongoose.Schema({
 }, { timestamps: true, strict: true });
 
 export default mongoose.model('Candidate', CandidateSchema);
+ 

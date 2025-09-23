@@ -8,10 +8,7 @@ const connectDB= async()=>{
         process.exit(1);
     }
     try{
-        await mongoose.connect(MONGO_URL,{
-             useNewUrlParser:true,
-            UseUnifiedTopology :true,
-        });
+        await mongoose.connect(MONGO_URL);
         console.log("mongo db connected successfully");
 
     }catch(error){

@@ -22,7 +22,7 @@ const upload = multer({ storage });
 const router = express.Router();
 
 // POST /api/uploads - upload video
-router.post('/api/uploads', upload.single('video'), (req, res) => {
+router.post('/uploads', upload.single('video'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ ok: false, error: 'No file uploaded' });
   }

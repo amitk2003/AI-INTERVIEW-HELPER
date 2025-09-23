@@ -4,7 +4,7 @@ import Response from '../models/Response.js';
 const router = express.Router();
 
 // POST /api/transcribe
-router.post('/api/transcribe', async (req, res) => {
+router.post('/transcribe', async (req, res) => {
   const { video_path, response_id } = req.body;
   if (!video_path) {
     return res.status(400).json({ ok: false, error: 'video_path is required.' });

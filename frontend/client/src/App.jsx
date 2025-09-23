@@ -1,35 +1,21 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router';
+import RoleCreate from './pages/RoleCreate';
+import Interview from './pages/Interview';
+import RecruiterList from './pages/RecruiterList';
+import CandidateReport from './pages/CandidateReport';
+
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<RoleCreate />} />
+        <Route path="/interview/:id" element={<Interview />} />
+        <Route path="/recruiter-list" element={<RecruiterList />} />
+        <Route path="/candidate-report/:id" element={<CandidateReport />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;

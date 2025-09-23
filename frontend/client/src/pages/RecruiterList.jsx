@@ -11,7 +11,7 @@ const RecruiterList = () => {
       setLoading(true);
       setError('');
       try {
-        const res = await axios.get('/api/candidates');
+        const res = await axios.get('http://localhost:3000/api/candidates');
         setCandidates(res.data);
       } catch (err) {
         setError('Failed to fetch candidates');

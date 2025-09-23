@@ -170,7 +170,8 @@ Create UI that loads `introduction` and `questions` and displays one question pe
 
 * Why: required interview UX.
 * Files: `frontend/src/pages/Interview.jsx`
-* Test: Questions render, navigation forward/back works (but candidate should only be able to submit forward).
+* Test: Questions render, navigation forward/back works (but candid
+ate should only be able to submit forward).
 * Est: 2 hours
 
 ### Task 18 — MediaRecorder UI component (record / stop / re-record / preview)

@@ -21,7 +21,7 @@ const Interview = ({ interviewId }) => {
       setError('');
       try {
         // Fetch interview by ID
-        const res = await axios.get(`/api/interviews/${interviewId}`);
+        const res = await axios.post(`http://localhost:3000/api/interviews/${interviewId}`);
         setInterview(res.data);
       } catch (err) {
         setError('Failed to load interview');
@@ -50,7 +50,7 @@ const Interview = ({ interviewId }) => {
       // 1. Upload video
       const formData = new FormData();
       formData.append('video', blob, 'response.webm');
-      const uploadRes = await axios.post('/api/uploads', formData, {
+      const uploadRes = await axios.post('http://localhost:3000/api/uploads', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       const videoPath = uploadRes.data.video_path;
@@ -82,7 +82,7 @@ const Interview = ({ interviewId }) => {
       setAnalysisDone(false);
       setError('');
       try {
-        await axios.post(`/api/interviews/${interview._id}/analyze`, {
+        await axios.post(`http://localhost:3000/api/interviews/${interview._id}/analyze`, {
           candidate_id: window.candidateId || 'demo-candidate',
         });
         setAnalysisDone(true);

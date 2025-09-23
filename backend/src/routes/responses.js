@@ -3,12 +3,12 @@ import Response from '../models/Response.js';
 const router = express.Router();
 
 // GET /api/responses - skeleton
-router.get('/api/response', (req, res) => {
+router.get('/response', (req, res) => {
   res.json({ ok: true, route: 'responses' });
 });
 
-// POST /api/interviews/:id/questions/:qid/response
-router.post('/api/interviews/:id/questions/:qid/response', async (req, res) => {
+// POST /interviews/:id/questions/:qid/response
+router.post('/interviews/:id/questions/:qid/response', async (req, res) => {
   const { candidate_id, video_path, transcript, summary } = req.body;
   const interview_id = req.params.id;
   const question_id = req.params.qid;

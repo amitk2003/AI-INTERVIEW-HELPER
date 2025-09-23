@@ -12,7 +12,7 @@ const CandidateReport = ({ candidateId }) => {
       setError('');
       try {
         // Fetch full report for candidate
-        const res = await axios.get(`/api/candidates/${candidateId}/report`);
+        const res = await axios.get(`http://localhost:3000/api/candidates/${candidateId}/report`);
         setReport(res.data);
       } catch (err) {
         setError('Failed to fetch candidate report');
